@@ -39,13 +39,17 @@ import org.identityconnectors.framework.spi.PoolableConnector;
 @ConnectorClass(configurationClass = RESTConfiguration.class, displayNameKey = "rest.connector.display")
 public class RESTConnector extends AbstractScriptedConnector<RESTConfiguration> implements PoolableConnector {
 
-    private ScriptExecutor connectionInitExecutor;
+    protected ScriptExecutor connectionInitExecutor;
 
-    private ScriptExecutor healthCheckExecutor;
+    protected ScriptExecutor healthCheckExecutor;
 
     protected WebClient client;
 
     protected String accessToken;
+
+    protected boolean hasConnectionInitScript() {
+        return StringUtil.isNotBlank(config.getConnectionInitScriptFileName());
+    }
 
     @Override
     public void init(final Configuration cfg) {
@@ -67,10 +71,10 @@ public class RESTConnector extends AbstractScriptedConnector<RESTConfiguration> 
                 this.client.header(HttpHeaders.AUTHORIZATION, "Bearer " + generateToken());
             } else {
                 this.client = WebClient.create(config.getBaseAddress(),
-                                null,
-                                config.getUsername(),
-                                config.getPassword() == null ? null : SecurityUtil.decrypt(config.getPassword()),
-                                null)
+                        null,
+                        config.getUsername(),
+                        config.getPassword() == null ? null : SecurityUtil.decrypt(config.getPassword()),
+                        null)
                         .accept(config.getAccept())
                         .type(config.getContentType());
             }
@@ -146,6 +150,10 @@ public class RESTConnector extends AbstractScriptedConnector<RESTConfiguration> 
         }
     }
 
+    protected boolean hasHealthCheckScript() {
+        return StringUtil.isNotBlank(config.getHealthCheckScriptFileName());
+    }
+
     @Override
     public void checkAlive() {
         try {
@@ -166,13 +174,11 @@ public class RESTConnector extends AbstractScriptedConnector<RESTConfiguration> 
         }
     }
 
-    private String connectionInit(
+    protected String connectionInit(
             final String username,
             final GuardedString password) {
-        if (checkReloadScript(connectionInitExecutor,
-                config.getConnectionInitScript(), config.getConnectionInitScriptFileName())) {
-            connectionInitExecutor = getScriptExecutor(
-                    config.getConnectionInitScript(), config.getConnectionInitScriptFileName());
+        if (checkReloadScript(connectionInitExecutor, config.getConnectionInitScriptFileName())) {
+            connectionInitExecutor = getScriptExecutor(config.getConnectionInitScriptFileName());
             LOG.ok("Connection Init script loaded");
         }
         if (connectionInitExecutor != null) {
@@ -201,11 +207,9 @@ public class RESTConnector extends AbstractScriptedConnector<RESTConfiguration> 
         }
     }
 
-    private Response healthCheck() {
-        if (checkReloadScript(healthCheckExecutor,
-                config.getHealthCheckScript(), config.getHealthCheckScriptFileName())) {
-            healthCheckExecutor = getScriptExecutor(
-                    config.getHealthCheckScript(), config.getHealthCheckScriptFileName());
+    protected Response healthCheck() {
+        if (checkReloadScript(healthCheckExecutor, config.getHealthCheckScriptFileName())) {
+            healthCheckExecutor = getScriptExecutor(config.getHealthCheckScriptFileName());
             LOG.ok("Health Check script loaded");
         }
         if (healthCheckExecutor != null) {
@@ -216,8 +220,8 @@ public class RESTConnector extends AbstractScriptedConnector<RESTConfiguration> 
 
             try {
                 Object response = healthCheckExecutor.execute(arguments);
-                if (response instanceof Response) {
-                    return (Response) response;
+                if (response instanceof Response r) {
+                    return r;
                 }
             } catch (Exception e) {
                 throw new ConnectorException("Health Check script error", e);
@@ -226,15 +230,5 @@ public class RESTConnector extends AbstractScriptedConnector<RESTConfiguration> 
         } else {
             throw new UnsupportedOperationException(config.getMessage(Constants.MSG_INVALID_SCRIPT));
         }
-    }
-
-    private boolean hasConnectionInitScript() {
-        return StringUtil.isNotBlank(config.getConnectionInitScript())
-                || StringUtil.isNotBlank(config.getConnectionInitScriptFileName());
-    }
-
-    private boolean hasHealthCheckScript() {
-        return StringUtil.isNotBlank(config.getHealthCheckScript())
-                || StringUtil.isNotBlank(config.getHealthCheckScriptFileName());
     }
 }

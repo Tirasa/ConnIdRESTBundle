@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.identityconnectors.common.CollectionUtil;
-import org.identityconnectors.common.IOUtil;
 import org.identityconnectors.common.security.GuardedString;
 import org.identityconnectors.framework.api.APIConfiguration;
 import org.identityconnectors.framework.api.ConnectorFacade;
@@ -52,6 +51,19 @@ import org.junit.jupiter.api.Test;
 
 public class RESTConnectorTests extends AbstractTests {
 
+    private static void configureScripts(final RESTConfiguration conf) {
+        conf.setConnectionInitScriptFileName(RESTConnectorTests.class.getResource("ConnectionInit.groovy").getPath());
+        conf.setHealthCheckScriptFileName(RESTConnectorTests.class.getResource("HealthCheck.groovy").getPath());
+        conf.setTestScriptFileName(RESTConnectorTests.class.getResource("TestScript.groovy").getPath());
+        conf.setSchemaScriptFileName(RESTConnectorTests.class.getResource("SchemaScript.groovy").getPath());
+        conf.setSearchScriptFileName(RESTConnectorTests.class.getResource("SearchScript.groovy").getPath());
+        conf.setSyncScriptFileName(RESTConnectorTests.class.getResource("SyncScript.groovy").getPath());
+        conf.setAuthenticateScriptFileName(RESTConnectorTests.class.getResource("AuthenticateScript.groovy").getPath());
+        conf.setCreateScriptFileName(RESTConnectorTests.class.getResource("CreateScript.groovy").getPath());
+        conf.setUpdateScriptFileName(RESTConnectorTests.class.getResource("UpdateScript.groovy").getPath());
+        conf.setDeleteScriptFileName(RESTConnectorTests.class.getResource("DeleteScript.groovy").getPath());
+    }
+
     private RESTConfiguration defaultConfiguration() {
         RESTConfiguration conf = new RESTConfiguration();
         conf.setBaseAddress(BASE_ADDRESS);
@@ -73,19 +85,6 @@ public class RESTConnectorTests extends AbstractTests {
         conf.setAccessTokenNodeId("access_token");
         configureScripts(conf);
         return conf;
-    }
-
-    private void configureScripts(RESTConfiguration conf) {
-        conf.setConnectionInitScript(IOUtil.getResourceAsString(getClass(), "/ConnectionInit.groovy"));
-        conf.setHealthCheckScript(IOUtil.getResourceAsString(getClass(), "/HealthCheck.groovy"));
-        conf.setTestScript(IOUtil.getResourceAsString(getClass(), "/TestScript.groovy"));
-        conf.setSchemaScript(IOUtil.getResourceAsString(getClass(), "/SchemaScript.groovy"));
-        conf.setSearchScript(IOUtil.getResourceAsString(getClass(), "/SearchScript.groovy"));
-        conf.setSyncScript(IOUtil.getResourceAsString(getClass(), "/SyncScript.groovy"));
-        conf.setAuthenticateScript(IOUtil.getResourceAsString(getClass(), "/AuthenticateScript.groovy"));
-        conf.setCreateScript(IOUtil.getResourceAsString(getClass(), "/CreateScript.groovy"));
-        conf.setUpdateScript(IOUtil.getResourceAsString(getClass(), "/UpdateScript.groovy"));
-        conf.setDeleteScript(IOUtil.getResourceAsString(getClass(), "/DeleteScript.groovy"));
     }
 
     private ConnectorFacade newDefaultFacade() {
