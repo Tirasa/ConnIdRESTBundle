@@ -154,30 +154,6 @@ public class RESTConfiguration extends AbstractScriptedConfiguration {
         this.extendedAttributes = value;
     }
 
-    private String connectionInitScript = "";
-
-    @ConfigurationProperty(displayMessageKey = "connectionInitScript.display",
-            helpMessageKey = "connectionInitScript", order = 10)
-    public String getConnectionInitScript() {
-        return connectionInitScript;
-    }
-
-    public void setConnectionInitScript(final String value) {
-        this.connectionInitScript = value;
-    }
-
-    private String healthCheckScript = "";
-
-    @ConfigurationProperty(displayMessageKey = "healthCheckScript.display",
-            helpMessageKey = "healthCheckScript", order = 11)
-    public String getHealthCheckScript() {
-        return healthCheckScript;
-    }
-
-    public void setHealthCheckScript(final String value) {
-        this.healthCheckScript = value;
-    }
-
     private String connectionInitScriptFileName = null;
 
     @ConfigurationProperty(displayMessageKey = "connectionInitScript.display",
