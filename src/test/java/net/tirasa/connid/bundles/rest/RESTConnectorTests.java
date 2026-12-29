@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -52,16 +53,25 @@ import org.junit.jupiter.api.Test;
 public class RESTConnectorTests extends AbstractTests {
 
     private static void configureScripts(final RESTConfiguration conf) {
-        conf.setConnectionInitScriptFileName(RESTConnectorTests.class.getResource("ConnectionInit.groovy").getPath());
-        conf.setHealthCheckScriptFileName(RESTConnectorTests.class.getResource("HealthCheck.groovy").getPath());
-        conf.setTestScriptFileName(RESTConnectorTests.class.getResource("TestScript.groovy").getPath());
-        conf.setSchemaScriptFileName(RESTConnectorTests.class.getResource("SchemaScript.groovy").getPath());
-        conf.setSearchScriptFileName(RESTConnectorTests.class.getResource("SearchScript.groovy").getPath());
-        conf.setSyncScriptFileName(RESTConnectorTests.class.getResource("SyncScript.groovy").getPath());
-        conf.setAuthenticateScriptFileName(RESTConnectorTests.class.getResource("AuthenticateScript.groovy").getPath());
-        conf.setCreateScriptFileName(RESTConnectorTests.class.getResource("CreateScript.groovy").getPath());
-        conf.setUpdateScriptFileName(RESTConnectorTests.class.getResource("UpdateScript.groovy").getPath());
-        conf.setDeleteScriptFileName(RESTConnectorTests.class.getResource("DeleteScript.groovy").getPath());
+        final Path scriptDirectory;
+        try {
+            scriptDirectory = Path.of(
+                    RESTConnectorTests.class.getResource("ConnectionInit.groovy").toURI()).getParent();
+        } catch (Exception e) {
+            throw new IllegalStateException("Cannot locate test script directory", e);
+        }
+        conf.setScriptDirectory(scriptDirectory.toString());
+
+        conf.setConnectionInitScriptFileName("ConnectionInit.groovy");
+        conf.setHealthCheckScriptFileName("HealthCheck.groovy");
+        conf.setTestScriptFileName("TestScript.groovy");
+        conf.setSchemaScriptFileName("SchemaScript.groovy");
+        conf.setSearchScriptFileName("SearchScript.groovy");
+        conf.setSyncScriptFileName("SyncScript.groovy");
+        conf.setAuthenticateScriptFileName("AuthenticateScript.groovy");
+        conf.setCreateScriptFileName("CreateScript.groovy");
+        conf.setUpdateScriptFileName("UpdateScript.groovy");
+        conf.setDeleteScriptFileName("DeleteScript.groovy");
     }
 
     private RESTConfiguration defaultConfiguration() {
